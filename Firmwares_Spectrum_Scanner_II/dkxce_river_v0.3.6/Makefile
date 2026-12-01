@@ -1,4 +1,4 @@
-﻿
+
 # compile options (see README.md for descriptions)
 # 0 = disable
 # 1 = enable
@@ -485,6 +485,7 @@ $(BUILD)/$(PROJECT_NAME).out: $(OBJECTS)
 #	@$(SIZE) $@
 #------------------- Binary generator -------------------	
 	@echo Create $(notdir $@)
+	@$(call MKDIR,$(BIN))
 	@$(OBJCOPY) -O binary $(BUILD)/$(PROJECT_NAME).out $(BIN)/$(PROJECT_NAME).bin
 	@echo Create $(PROJECT_NAME).packed.bin
 	@-$(MY_PYTHON) fw-pack.py $(BIN)/$(PROJECT_NAME).bin $(AUTHOR_STRING) $(VERSION_STRING) $(BIN)/$(PROJECT_NAME).packed.bin
