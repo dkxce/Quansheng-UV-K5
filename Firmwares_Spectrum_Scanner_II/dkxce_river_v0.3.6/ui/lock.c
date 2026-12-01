@@ -31,7 +31,7 @@
 
 static void Render(void)
 {
-unsigned int i;
+	unsigned int i;
 	char         String[9];
 
 	memset(gStatusLine,  0, sizeof(gStatusLine));
@@ -50,11 +50,12 @@ unsigned int i;
 void UI_DisplayLock(void)
 {
 	KEY_Code_t  Key;
-	BEEP_Type_t Beep;
+	bool        bAccepted;
 
 	gUpdateDisplay = true;
 
 	memset(gInputBox, 10, sizeof(gInputBox));
+	gInputBoxIndex = 0;
 
 	while (1)
 	{
@@ -63,6 +64,8 @@ void UI_DisplayLock(void)
 		// TODO: Original code doesn't do the below, but is needed for proper key debounce
 
 		gNextTimeslice = false;
+
+		bAccepted = false;
 
 		Key = KEYBOARD_Poll();
 
@@ -80,7 +83,7 @@ void UI_DisplayLock(void)
 
 					switch (Key)
 					{
-case KEY_0:
+						case KEY_0:
 						case KEY_1:
 						case KEY_2:
 						case KEY_3:
@@ -90,43 +93,33 @@ case KEY_0:
 						case KEY_7:
 						case KEY_8:
 						case KEY_9:
+							/* allow entering up to 8 digits regardless of the
+							   actual password length */
 							INPUTBOX_Append(Key - KEY_0);
+							AUDIO_PlayBeep(BEEP_1KHZ_60MS_OPTIONAL);
+							gUpdateDisplay = true;
+							break;
 
+						case KEY_MENU:
+							/* check the password only when M/Menu (OK) is pressed */
 							{
-								/* password is stored as an integer; required length is how
-								   many digits that number has (4..8 by the menu validation) */
-								uint32_t pw  = gEeprom.POWER_ON_PASSWORD;
-								uint8_t  len = 1;
+								uint32_t Password;
 
-								for (uint32_t d = pw / 10; d > 0; d /= 10)
-									len++;
+								Password = StrToUL(INPUTBOX_GetAscii());
 
-								if (gInputBoxIndex < len)
+								if ((gEeprom.POWER_ON_PASSWORD) == Password)
 								{
-									Beep = BEEP_1KHZ_60MS_OPTIONAL;
+									bAccepted = true;
+									AUDIO_PlayBeep(BEEP_1KHZ_60MS_OPTIONAL);
 								}
 								else
 								{
-									uint32_t Password;
-
-									gInputBoxIndex = 0;
-									Password = StrToUL(INPUTBOX_GetAscii());
-
-									if ((gEeprom.POWER_ON_PASSWORD) == Password)
-									{
-										AUDIO_PlayBeep(BEEP_1KHZ_60MS_OPTIONAL);
-										return;
-									}
-
 									memset(gInputBox, 10, sizeof(gInputBox));
-
-									Beep = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
+									gInputBoxIndex = 0;
+									AUDIO_PlayBeep(BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL);
+									gUpdateDisplay = true;
 								}
 							}
-
-							AUDIO_PlayBeep(Beep);
-
-							gUpdateDisplay = true;
 							break;
 
 						case KEY_EXIT:
@@ -137,6 +130,7 @@ case KEY_0:
 							}
 
 							AUDIO_PlayBeep(BEEP_1KHZ_60MS_OPTIONAL);
+							break;
 
 						default:
 							break;
@@ -165,8 +159,18 @@ case KEY_0:
 			Render();
 			gUpdateDisplay = false;
 		}
+
+		if (bAccepted)
+		{
+			/* clear the key state so that the unlocking key press is not
+			   passed on to the radio */
+			gKeyReading0     = KEY_INVALID;
+			gKeyReading1     = KEY_INVALID;
+			gInputBoxIndex   = 0;
+			memset(gInputBox, 10, sizeof(gInputBox));
+			return;
+		}
 	}
 }
 
 #endif
-
