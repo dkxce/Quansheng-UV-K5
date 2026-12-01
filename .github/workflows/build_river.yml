@@ -14,8 +14,6 @@ jobs:
         include:
           - name: river7
             args: ""
-          - name: river7_no_spectrum
-            args: "ENABLE_SPECTRUM=0"
 
     steps:
       - name: Install dependencies
@@ -50,7 +48,7 @@ jobs:
             project/Firmwares_Spectrum_Scanner_II/dkxce_river_v0.3.6/firmware/*.out
 
       - name: Create release
-        if: startsWith(github.ref, 'refs/tags/v') && matrix.name == 'river7'
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
