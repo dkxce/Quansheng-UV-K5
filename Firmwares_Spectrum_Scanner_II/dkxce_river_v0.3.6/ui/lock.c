@@ -162,12 +162,24 @@ void UI_DisplayLock(void)
 
 		if (bAccepted)
 		{
-			/* clear the key state so that the unlocking key press is not
-			   passed on to the radio */
+			/* The unlocking MENU key press must not be passed on to the
+			   application (it would immediately open the menu). Wait until
+			   the key is released and keep the key state cleared so the
+			   app layer never sees this press. */
 			gKeyReading0     = KEY_INVALID;
 			gKeyReading1     = KEY_INVALID;
+			gDebounceCounter = 0;
+
+			while (KEYBOARD_Poll() != KEY_INVALID)
+				;
+
+			gKeyReading0     = KEY_INVALID;
+			gKeyReading1     = KEY_INVALID;
+			gDebounceCounter = 0;
+
 			gInputBoxIndex   = 0;
 			memset(gInputBox, 10, sizeof(gInputBox));
+
 			return;
 		}
 	}
