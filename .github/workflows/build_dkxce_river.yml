@@ -1,0 +1,56 @@
+name: build dkxce river 0.3.6
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: river7
+            args: ""
+
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            git make python3 python3-pip \
+            binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi
+
+      - name: Install python crcmod
+        run: pip3 install crcmod
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: project
+
+      - name: Build
+        working-directory: project/Firmwares_Spectrum_Scanner_II/dkxce_river_v0.3.6
+        run: make ${{ matrix.args }}
+
+      - name: Show firmware size
+        working-directory: project/Firmwares_Spectrum_Scanner_II/dkxce_river_v0.3.6
+        run: arm-none-eabi-size _build/*.out
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.name }}
+          path: |
+            project/Firmwares_Spectrum_Scanner_II/dkxce_river_v0.3.6/firmware/*.bin
+
+      - name: Create release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            project/Firmwares_Spectrum_Scanner_II/dkxce_river_v0.3.6/firmware/*.bin
+          generate_release_notes: true
+
