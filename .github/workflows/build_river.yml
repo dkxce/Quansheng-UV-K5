@@ -1,0 +1,59 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: river7
+            args: ""
+          - name: river7_no_spectrum
+            args: "ENABLE_SPECTRUM=0"
+
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            git make python3 python3-pip \
+            binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi
+
+      - name: Install python crcmod
+        run: pip3 install crcmod
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: project
+
+      - name: Build
+        working-directory: project
+        run: make ${{ matrix.args }}
+
+      - name: Show firmware size
+        working-directory: project
+        run: arm-none-eabi-size firmware/*.out
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.name }}
+          path: |
+            project/firmware/*.bin
+            project/firmware/*.out
+
+      - name: Create release
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.name == 'river7'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            project/firmware/*.bin
+            project/firmware/*.out
+          generate_release_notes: true
