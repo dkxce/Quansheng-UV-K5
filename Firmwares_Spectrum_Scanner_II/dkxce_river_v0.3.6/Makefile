@@ -67,8 +67,8 @@ ENABLE_SCREEN_DUMP			  ?= 0
 
 #------------------------------------------------------------------------------
 AUTHOR_STRING ?= dkxce_river
-VERSION_STRING ?= V0.3.6
-PROJECT_NAME := dkxce_river_v0.3.6
+VERSION_STRING ?= V0.3.7
+PROJECT_NAME := dkxce_river_v0.3.7
 
 BUILD := _build
 BIN := firmware
