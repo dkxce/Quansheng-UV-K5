@@ -1521,9 +1521,13 @@ else
 		{
 #ifdef ENABLE_PWRON_PASSWORD
 			if (UI_MENU_GetCurrentMenuId() == MENU_PWRKEY) {
-				/* accept only 4..8 digit passwords */
+				/* an empty input disables the password, otherwise accept only 4..8 digits */
 				uint8_t len = (gInputBoxIndex > 8) ? 8 : gInputBoxIndex;
-				if (len < 4) {
+				if (len == 0) {
+					/* empty confirm -> clear the password */
+					gSubMenuSelection = 0;
+				}
+				else if (len < 4) {
 					gBeepToPlay = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
 					gInputBoxIndex = 0;
 					gRequestDisplayScreen = DISPLAY_MENU;
