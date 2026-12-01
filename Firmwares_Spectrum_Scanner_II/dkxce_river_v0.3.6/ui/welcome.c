@@ -44,7 +44,7 @@ void UI_DisplayWelcome(void)
 	char WelcomeString0[16];
 	char WelcomeString1[16];
 	char WelcomeString2[18] = "dkxce river 0.3.7";
-	char WelcomeString3[11] = "github.com/dkxce";
+	char WelcomeString3[17] = "github.com/dkxce";
 
 	memset(gStatusLine,  0, sizeof(gStatusLine));
 	UI_DisplayClear();
