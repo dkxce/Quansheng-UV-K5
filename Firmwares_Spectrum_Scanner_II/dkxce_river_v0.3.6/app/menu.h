@@ -1,4 +1,4 @@
-/* Copyright 2023 Dual Tachyon
+﻿/* Copyright 2023 Dual Tachyon
  * https://github.com/DualTachyon
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -35,4 +35,5 @@ void MENU_StopCssScan(void);
 void MENU_ProcessKeys(KEY_Code_t Key, bool bKeyPressed, bool bKeyHeld);
 
 #endif
+
 

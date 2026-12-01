@@ -1,4 +1,4 @@
-/* Copyright 2023 Dual Tachyon
+﻿/* Copyright 2023 Dual Tachyon
  * https://github.com/DualTachyon
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -118,12 +118,15 @@ enum
 	MENU_F_CALI,  // reference xtal calibration
 #endif
 	MENU_BATCAL,  // battery voltage calibration
-	MENU_F1SHRT,
+MENU_F1SHRT,
 	MENU_F1LONG,
 	MENU_F2SHRT,
 	MENU_F2LONG,
 	MENU_MLONG,
 	MENU_BATTYP,
+#ifdef ENABLE_PWRON_PASSWORD
+	MENU_PWRKEY,
+#endif
 };
 
 extern const uint8_t FIRST_HIDDEN_MENU_ITEM;
@@ -178,3 +181,4 @@ int UI_MENU_GetCurrentMenuId();
 uint8_t UI_MENU_GetMenuIdx(uint8_t id);
 
 #endif
+

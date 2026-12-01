@@ -1,4 +1,4 @@
-/* Copyright 2023 Dual Tachyon
+﻿/* Copyright 2023 Dual Tachyon
  * https://github.com/DualTachyon
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -776,9 +776,15 @@ void MENU_AcceptSetting(void)
 			return;
 		}
 
-		case MENU_BATTYP:
+case MENU_BATTYP:
 			gEeprom.BATTERY_TYPE = gSubMenuSelection;
 			break;
+
+#ifdef ENABLE_PWRON_PASSWORD
+		case MENU_PWRKEY:
+			gEeprom.POWER_ON_PASSWORD = (uint32_t)gSubMenuSelection;
+			break;
+#endif
 
 		case MENU_F1SHRT:
 		case MENU_F1LONG:
@@ -1129,9 +1135,15 @@ void MENU_ShowCurrentSetting(void)
 			gSubMenuSelection = gBatteryCalibration[3];
 			break;
 
-		case MENU_BATTYP:
+case MENU_BATTYP:
 			gSubMenuSelection = gEeprom.BATTERY_TYPE;
 			break;
+
+#ifdef ENABLE_PWRON_PASSWORD
+		case MENU_PWRKEY:
+			gSubMenuSelection = (int32_t)gEeprom.POWER_ON_PASSWORD;
+			break;
+#endif
 
 		case MENU_F1SHRT:
 		case MENU_F1LONG:
@@ -1284,6 +1296,18 @@ static void MENU_Key_0_to_9(KEY_Code_t Key, bool bKeyPressed, bool bKeyHeld)
 		gBeepToPlay = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
 		return;
 	}
+
+#ifdef ENABLE_PWRON_PASSWORD
+	if (UI_MENU_GetCurrentMenuId() == MENU_PWRKEY) {
+		/* password input: works on the digits already in gInputBox, live-updates gSubMenuSelection.
+		   INPUTBOX_Append() above caps the count at sizeof(gInputBox) = 8 digits. */
+		uint32_t pw = 0;
+		for (uint8_t i = 0; i < gInputBoxIndex; i++)
+			pw = pw * 10 + (uint32_t)gInputBox[i];
+		gSubMenuSelection = (int32_t)(pw % 100000000UL);   // 8-digit max
+		return;
+	}
+#endif
 
 	if (MENU_GetLimits(UI_MENU_GetCurrentMenuId(), &Min, &Max)) {
 		gInputBoxIndex = 0;
@@ -1494,8 +1518,20 @@ static void MENU_Key_MENU(const bool bKeyPressed, const bool bKeyHeld)
 					gAskForConfirmation = 0;
 			}
 		}
-		else
+else
 		{
+#ifdef ENABLE_PWRON_PASSWORD
+			if (UI_MENU_GetCurrentMenuId() == MENU_PWRKEY) {
+				/* accept only 4..8 digit passwords */
+				uint8_t len = (gInputBoxIndex > 8) ? 8 : gInputBoxIndex;
+				if (len < 4) {
+					gBeepToPlay = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
+					gInputBoxIndex = 0;
+					gRequestDisplayScreen = DISPLAY_MENU;
+					return;   // stay in sub-menu, prompt again
+				}
+			}
+#endif
 			gFlagAcceptSetting = true;
 			gIsInSubMenu       = false;
 		}
@@ -1735,3 +1771,4 @@ void MENU_ProcessKeys(KEY_Code_t Key, bool bKeyPressed, bool bKeyHeld)
 		}
 	}
 }
+

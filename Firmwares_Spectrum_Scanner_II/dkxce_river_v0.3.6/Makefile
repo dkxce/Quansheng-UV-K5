@@ -1,4 +1,4 @@
-
+﻿
 # compile options (see README.md for descriptions)
 # 0 = disable
 # 1 = enable
@@ -12,7 +12,7 @@ ENABLE_VOICE                  ?= 1
 ENABLE_VOX                    ?= 1
 ENABLE_ALARM                  ?= 0
 ENABLE_TX1750                 ?= 0
-ENABLE_PWRON_PASSWORD         ?= 0
+ENABLE_PWRON_PASSWORD         ?= 1
 ENABLE_DTMF_CALLING           ?= 0
 ENABLE_FLASHLIGHT             ?= 0
 
@@ -492,3 +492,4 @@ $(BUILD)/$(PROJECT_NAME).out: $(OBJECTS)
 
 prog: all
 	$(K5PROG) $(BIN)/$(PROJECT_NAME).bin
+

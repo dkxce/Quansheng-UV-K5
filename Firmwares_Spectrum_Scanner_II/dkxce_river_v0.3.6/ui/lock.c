@@ -1,4 +1,4 @@
-/* Copyright 2023 Dual Tachyon
+﻿/* Copyright 2023 Dual Tachyon
  * https://github.com/DualTachyon
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -31,16 +31,16 @@
 
 static void Render(void)
 {
-	unsigned int i;
-	char         String[7];
+unsigned int i;
+	char         String[9];
 
 	memset(gStatusLine,  0, sizeof(gStatusLine));
 	UI_DisplayClear();
 
 	UI_PrintString("LOCK", 0, 127, 1, 10);
-	for (i = 0; i < 6; i++)
+	for (i = 0; i < sizeof(gInputBox); i++)
 		String[i] = (gInputBox[i] == 10) ? '-' : '*';
-	String[6] = 0;
+	String[sizeof(gInputBox)] = 0;
 	UI_PrintString(String, 0, 127, 3, 12);
 
 	ST7565_BlitStatusLine();
@@ -80,7 +80,7 @@ void UI_DisplayLock(void)
 
 					switch (Key)
 					{
-						case KEY_0:
+case KEY_0:
 						case KEY_1:
 						case KEY_2:
 						case KEY_3:
@@ -92,26 +92,36 @@ void UI_DisplayLock(void)
 						case KEY_9:
 							INPUTBOX_Append(Key - KEY_0);
 
-							if (gInputBoxIndex < 6)   // 6 frequency digits
 							{
-								Beep = BEEP_1KHZ_60MS_OPTIONAL;
-							}
-							else
-							{
-								uint32_t Password;
+								/* password is stored as an integer; required length is how
+								   many digits that number has (4..8 by the menu validation) */
+								uint32_t pw  = gEeprom.POWER_ON_PASSWORD;
+								uint8_t  len = 1;
 
-								gInputBoxIndex = 0;
-								Password = StrToUL(INPUTBOX_GetAscii());
+								for (uint32_t d = pw / 10; d > 0; d /= 10)
+									len++;
 
-								if ((gEeprom.POWER_ON_PASSWORD) == Password)
+								if (gInputBoxIndex < len)
 								{
-									AUDIO_PlayBeep(BEEP_1KHZ_60MS_OPTIONAL);
-									return;
+									Beep = BEEP_1KHZ_60MS_OPTIONAL;
 								}
+								else
+								{
+									uint32_t Password;
 
-								memset(gInputBox, 10, sizeof(gInputBox));
+									gInputBoxIndex = 0;
+									Password = StrToUL(INPUTBOX_GetAscii());
 
-								Beep = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
+									if ((gEeprom.POWER_ON_PASSWORD) == Password)
+									{
+										AUDIO_PlayBeep(BEEP_1KHZ_60MS_OPTIONAL);
+										return;
+									}
+
+									memset(gInputBox, 10, sizeof(gInputBox));
+
+									Beep = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
+								}
 							}
 
 							AUDIO_PlayBeep(Beep);
@@ -159,3 +169,4 @@ void UI_DisplayLock(void)
 }
 
 #endif
+
