@@ -1,4 +1,4 @@
-/* Copyright 2023 Dual Tachyon
+﻿/* Copyright 2023 Dual Tachyon
  * https://github.com/DualTachyon
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -134,8 +134,11 @@ const t_menu_item MenuList[] =
 #ifdef ENABLE_F_CAL_MENU
 	{"FrCali", VOICE_ID_INVALID,                       MENU_F_CALI        }, // reference xtal calibration
 #endif
-	{"BatCal", VOICE_ID_INVALID,                       MENU_BATCAL        }, // battery voltage calibration
+{"BatCal", VOICE_ID_INVALID,                       MENU_BATCAL        }, // battery voltage calibration
 	{"BatTyp", VOICE_ID_INVALID,                       MENU_BATTYP        }, // battery type 1600/2200mAh
+#ifdef ENABLE_PWRON_PASSWORD
+	{"PwdSet", VOICE_ID_INVALID,                       MENU_PWRKEY        }, // set power-on password
+#endif
 	{"Reset",  VOICE_ID_INITIALISATION,                MENU_RESET         }, // might be better to move this to the hidden menu items ?
 
 	{"",       VOICE_ID_INVALID,                       0xff               }  // end of list - DO NOT delete or move this this
@@ -843,9 +846,18 @@ void UI_DisplayMenu(void)
 			break;
 		}
 
-		case MENU_BATTYP:
+case MENU_BATTYP:
 			strcpy(String, gSubMenu_BATTYP[gSubMenuSelection]);
 			break;
+
+#ifdef ENABLE_PWRON_PASSWORD
+		case MENU_PWRKEY:
+			if (!gIsInSubMenu)
+				sprintf(String, "********");
+			else
+				strcpy(String, INPUTBOX_GetAscii());
+			break;
+#endif
 
 		case MENU_F1SHRT:
 		case MENU_F1LONG:
@@ -981,3 +993,4 @@ void UI_DisplayMenu(void)
 
 	ST7565_BlitFullScreen();
 }
+

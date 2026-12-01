@@ -7,12 +7,12 @@
 ENABLE_UART                   ?= 1
 ENABLE_AIRCOPY                ?= 0
 ENABLE_FMRADIO                ?= 1
-ENABLE_NOAA                   ?= 1
-ENABLE_VOICE                  ?= 1
+ENABLE_NOAA                   ?= 0
+ENABLE_VOICE                  ?= 0
 ENABLE_VOX                    ?= 1
 ENABLE_ALARM                  ?= 0
 ENABLE_TX1750                 ?= 0
-ENABLE_PWRON_PASSWORD         ?= 0
+ENABLE_PWRON_PASSWORD         ?= 1
 ENABLE_DTMF_CALLING           ?= 0
 ENABLE_FLASHLIGHT             ?= 0
 
@@ -66,9 +66,9 @@ ENABLE_PMR_MODE               ?= 0
 ENABLE_SCREEN_DUMP			  ?= 0
 
 #------------------------------------------------------------------------------
-AUTHOR_STRING ?= JOAQUIM
-VERSION_STRING ?= V0.3.6
-PROJECT_NAME := cfw_joaquimorg_oefw_V0.3.6
+AUTHOR_STRING ?= dkxce_river
+VERSION_STRING ?= V0.3.7
+PROJECT_NAME := dkxce_river_v0.3.7
 
 BUILD := _build
 BIN := firmware
@@ -485,6 +485,7 @@ $(BUILD)/$(PROJECT_NAME).out: $(OBJECTS)
 #	@$(SIZE) $@
 #------------------- Binary generator -------------------	
 	@echo Create $(notdir $@)
+	@$(call MKDIR,$(BIN))
 	@$(OBJCOPY) -O binary $(BUILD)/$(PROJECT_NAME).out $(BIN)/$(PROJECT_NAME).bin
 	@echo Create $(PROJECT_NAME).packed.bin
 	@-$(MY_PYTHON) fw-pack.py $(BIN)/$(PROJECT_NAME).bin $(AUTHOR_STRING) $(VERSION_STRING) $(BIN)/$(PROJECT_NAME).packed.bin
@@ -492,3 +493,4 @@ $(BUILD)/$(PROJECT_NAME).out: $(OBJECTS)
 
 prog: all
 	$(K5PROG) $(BIN)/$(PROJECT_NAME).bin
+

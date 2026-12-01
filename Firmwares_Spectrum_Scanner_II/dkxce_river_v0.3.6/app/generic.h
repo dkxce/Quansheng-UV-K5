@@ -1,4 +1,4 @@
-/* Copyright 2023 Dual Tachyon
+﻿/* Copyright 2023 Dual Tachyon
  * https://github.com/DualTachyon
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,4 +23,5 @@ void GENERIC_Key_F(bool bKeyPressed, bool bKeyHeld);
 void GENERIC_Key_PTT(bool bKeyPressed);
 
 #endif
+
 

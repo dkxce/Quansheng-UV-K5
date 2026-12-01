@@ -1,4 +1,4 @@
-/* Copyright 2023 Dual Tachyon
+﻿/* Copyright 2023 Dual Tachyon
  * https://github.com/DualTachyon
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -32,15 +32,15 @@
 static void Render(void)
 {
 	unsigned int i;
-	char         String[7];
+	char         String[9];
 
 	memset(gStatusLine,  0, sizeof(gStatusLine));
 	UI_DisplayClear();
 
 	UI_PrintString("LOCK", 0, 127, 1, 10);
-	for (i = 0; i < 6; i++)
+	for (i = 0; i < sizeof(gInputBox); i++)
 		String[i] = (gInputBox[i] == 10) ? '-' : '*';
-	String[6] = 0;
+	String[sizeof(gInputBox)] = 0;
 	UI_PrintString(String, 0, 127, 3, 12);
 
 	ST7565_BlitStatusLine();
@@ -50,11 +50,12 @@ static void Render(void)
 void UI_DisplayLock(void)
 {
 	KEY_Code_t  Key;
-	BEEP_Type_t Beep;
+	bool        bAccepted;
 
 	gUpdateDisplay = true;
 
 	memset(gInputBox, 10, sizeof(gInputBox));
+	gInputBoxIndex = 0;
 
 	while (1)
 	{
@@ -63,6 +64,8 @@ void UI_DisplayLock(void)
 		// TODO: Original code doesn't do the below, but is needed for proper key debounce
 
 		gNextTimeslice = false;
+
+		bAccepted = false;
 
 		Key = KEYBOARD_Poll();
 
@@ -90,33 +93,33 @@ void UI_DisplayLock(void)
 						case KEY_7:
 						case KEY_8:
 						case KEY_9:
+							/* allow entering up to 8 digits regardless of the
+							   actual password length */
 							INPUTBOX_Append(Key - KEY_0);
+							AUDIO_PlayBeep(BEEP_1KHZ_60MS_OPTIONAL);
+							gUpdateDisplay = true;
+							break;
 
-							if (gInputBoxIndex < 6)   // 6 frequency digits
-							{
-								Beep = BEEP_1KHZ_60MS_OPTIONAL;
-							}
-							else
+						case KEY_MENU:
+							/* check the password only when M/Menu (OK) is pressed */
 							{
 								uint32_t Password;
 
-								gInputBoxIndex = 0;
 								Password = StrToUL(INPUTBOX_GetAscii());
 
 								if ((gEeprom.POWER_ON_PASSWORD) == Password)
 								{
+									bAccepted = true;
 									AUDIO_PlayBeep(BEEP_1KHZ_60MS_OPTIONAL);
-									return;
 								}
-
-								memset(gInputBox, 10, sizeof(gInputBox));
-
-								Beep = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
+								else
+								{
+									memset(gInputBox, 10, sizeof(gInputBox));
+									gInputBoxIndex = 0;
+									AUDIO_PlayBeep(BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL);
+									gUpdateDisplay = true;
+								}
 							}
-
-							AUDIO_PlayBeep(Beep);
-
-							gUpdateDisplay = true;
 							break;
 
 						case KEY_EXIT:
@@ -127,6 +130,7 @@ void UI_DisplayLock(void)
 							}
 
 							AUDIO_PlayBeep(BEEP_1KHZ_60MS_OPTIONAL);
+							break;
 
 						default:
 							break;
@@ -154,6 +158,29 @@ void UI_DisplayLock(void)
 		{
 			Render();
 			gUpdateDisplay = false;
+		}
+
+		if (bAccepted)
+		{
+			/* The unlocking MENU key press must not be passed on to the
+			   application (it would immediately open the menu). Wait until
+			   the key is released and keep the key state cleared so the
+			   app layer never sees this press. */
+			gKeyReading0     = KEY_INVALID;
+			gKeyReading1     = KEY_INVALID;
+			gDebounceCounter = 0;
+
+			while (KEYBOARD_Poll() != KEY_INVALID)
+				;
+
+			gKeyReading0     = KEY_INVALID;
+			gKeyReading1     = KEY_INVALID;
+			gDebounceCounter = 0;
+
+			gInputBoxIndex   = 0;
+			memset(gInputBox, 10, sizeof(gInputBox));
+
+			return;
 		}
 	}
 }
