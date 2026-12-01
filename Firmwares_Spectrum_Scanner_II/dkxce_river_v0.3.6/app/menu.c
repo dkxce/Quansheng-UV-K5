@@ -1299,12 +1299,11 @@ static void MENU_Key_0_to_9(KEY_Code_t Key, bool bKeyPressed, bool bKeyHeld)
 
 #ifdef ENABLE_PWRON_PASSWORD
 	if (UI_MENU_GetCurrentMenuId() == MENU_PWRKEY) {
-		/* password input: works on the digits already in gInputBox, live-updates gSubMenuSelection.
-		   INPUTBOX_Append() above caps the count at sizeof(gInputBox) = 8 digits. */
+		/* password input: rebuild value from digits (max 8, fits int32) */
 		uint32_t pw = 0;
 		for (uint8_t i = 0; i < gInputBoxIndex; i++)
 			pw = pw * 10 + (uint32_t)gInputBox[i];
-		gSubMenuSelection = (int32_t)(pw % 100000000UL);   // 8-digit max
+		gSubMenuSelection = (int32_t)pw;
 		return;
 	}
 #endif
