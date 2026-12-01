@@ -1,4 +1,4 @@
-name: build dkxce river 0.3.6
+name: build dkxce river 0.3.7 passlock
 
 on:
   push:
